@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extreme Power Concentration Hackathon</title>
+<meta name="claude:search" content="Website for the Extreme Power Concentration Hackathon, a two-day AI safety hackathon on data poisoning, backdoors and secret loyalties in AI models, starting 16 December 2026. Visitors read the three tracks and their example projects, the dates, submission requirements, judging criteria, ground rules, free tools, FAQ and reading list, and follow links to sign up, join the Discord server and submit a report. An event site with a sticky menu, a page per track, an abstract word counter and submission checklist, a dot-grid illustration with one highlighted dot, colour-coded track cards and tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=JetBrains+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a poster-style hero (condensed display type beside a field of 1,000 dots, one poisoned),
+   then one reading column of sections under a sticky menu. Each track keeps one hue throughout. */
+:root {
+  --bg: #eef0f3;
+  --surface: #ffffff;
+  --ink: #131a24;
+  --muted: #566273;
+  --line: #cfd6de;
+  --poison: #c8233f;
+  --poison-soft: #fbe6ea;
+  --tech: #2a4bb5;
+  --tech-soft: #e4eafa;
+  --concept: #8a5a00;
+  --concept-soft: #f6ecd6;
+  --begin: #0b7261;
+  --begin-soft: #dff1ed;
+  --dot: #b4bdc8;
+  --display: "Big Shoulders Display", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --body: "Public Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0e131a; --surface: #171e28; --ink: #e8edf3; --muted: #9ba8b7; --line: #2b3542;
+    --poison: #ff5d78; --poison-soft: #3a1620;
+    --tech: #8ea8ff; --tech-soft: #1b2644;
+    --concept: #e5b657; --concept-soft: #33290f;
+    --begin: #5fd0bb; --begin-soft: #12302b;
+    --dot: #3a4655;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e131a; --surface: #171e28; --ink: #e8edf3; --muted: #9ba8b7; --line: #2b3542;
+  --poison: #ff5d78; --poison-soft: #3a1620;
+  --tech: #8ea8ff; --tech-soft: #1b2644;
+  --concept: #e5b657; --concept-soft: #33290f;
+  --begin: #5fd0bb; --begin-soft: #12302b;
+  --dot: #3a4655;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 68px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6; }
+a { color: inherit; text-decoration-color: var(--poison); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+a:hover { color: var(--poison); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--poison); outline-offset: 2px; border-radius: 2px; }
+
+nav.menu { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--line); }
+nav.menu .in { max-width: 1080px; margin: 0 auto; padding: 8px 16px; display: flex; gap: 12px; align-items: center; }
+nav.menu ul { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; overflow-x: auto; white-space: nowrap; flex: 1; min-width: 0; }
+nav.menu li a { display: block; padding: 6px 10px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; border-radius: 4px; }
+nav.menu li a:hover { color: var(--ink); background: var(--bg); }
+.btn { display: inline-block; padding: 10px 18px; font-weight: 600; font-size: 15px; text-decoration: none; border-radius: 4px; border: 2px solid var(--ink); color: var(--ink); background: transparent; white-space: nowrap; }
+.btn:hover { color: var(--poison); border-color: var(--poison); }
+.btn.primary { background: var(--poison); border-color: var(--poison); color: #fff; }
+.btn.primary:hover { color: #fff; filter: brightness(0.92); }
+nav.menu .btn { padding: 6px 12px; font-size: 14px; }
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+header.hero { padding: 56px 0 40px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: center; }
+.eyebrow { font-family: var(--mono); font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+h1, h2, h3, h4 { text-wrap: balance; margin: 0; }
+h1 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(52px, 9vw, 104px); line-height: 0.92; letter-spacing: 0.005em; }
+h1 .hit { color: var(--poison); }
+.lead { font-size: 19px; max-width: 54ch; margin: 22px 0 26px; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; }
+figure.field { margin: 0; min-width: 0; }
+figure.field canvas { display: block; width: 100%; height: auto; aspect-ratio: 40 / 25; }
+figure.field figcaption { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-top: 10px; }
+figure.field figcaption b { color: var(--poison); font-weight: 500; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 8px 0 0; }
+.fact { background: var(--surface); padding: 16px 18px; }
+.fact dt { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; }
+.fact dd { margin: 0; font-size: 15px; line-height: 1.45; }
+dl.facts { padding: 0; }
+
+section { padding: 64px 0 0; }
+h2 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(34px, 5vw, 48px); line-height: 1; margin-bottom: 16px; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 26px; line-height: 1.1; margin: 36px 0 10px; text-transform: uppercase; letter-spacing: 0.01em; }
+p, ul, ol { max-width: 68ch; margin: 0 0 14px; }
+li { margin-bottom: 6px; }
+.note { color: var(--muted); font-size: 15px; }
+
+.days { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 20px; }
+.day { border-top: 3px solid var(--ink); padding-top: 12px; }
+.day .d { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.day h4 { font-family: var(--display); font-size: 26px; font-weight: 800; text-transform: uppercase; margin: 2px 0 6px; }
+.day p { font-size: 15px; margin: 0; }
+
+.tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 20px; }
+.t-tech { --tc: var(--tech); --ts: var(--tech-soft); }
+.t-concept { --tc: var(--concept); --ts: var(--concept-soft); }
+.t-begin { --tc: var(--begin); --ts: var(--begin-soft); }
+.trackcard { background: var(--surface); border: 1px solid var(--line); border-top: 6px solid var(--tc); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.trackcard h3 { margin: 0; color: var(--tc); }
+.trackcard p { margin: 0; font-size: 15px; }
+.trackcard .for { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.trackcard a.more { margin-top: auto; font-weight: 600; font-size: 15px; }
+
+.trackhead { border-left: 6px solid var(--tc); padding-left: 16px; }
+.trackhead h2 { color: var(--tc); }
+.goal { background: var(--ts); padding: 14px 18px; margin: 16px 0; max-width: 72ch; }
+.goal b { color: var(--tc); }
+ol.projects { list-style: none; padding: 0; margin: 12px 0 0; max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; counter-reset: p; }
+ol.projects > li { counter-increment: p; background: var(--surface); border: 1px solid var(--line); padding: 18px 18px 12px; margin: 0; min-width: 0; }
+ol.projects > li::before { content: counter(p, decimal-leading-zero); font-family: var(--mono); font-size: 13px; color: var(--tc); }
+ol.projects h4 { font-size: 18px; font-weight: 600; margin: 2px 0 6px; line-height: 1.25; }
+ol.projects p { font-size: 15px; margin-bottom: 8px; }
+ol.projects ul { font-size: 14.5px; padding-left: 18px; color: var(--muted); margin-bottom: 0; }
+
+.steps { counter-reset: s; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; max-width: none; }
+.steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--line); padding: 18px; margin: 0; }
+.steps li::before { content: counter(s); font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; color: var(--poison); display: block; margin-bottom: 6px; }
+.steps b { display: block; margin-bottom: 4px; }
+.steps span { font-size: 15px; color: var(--muted); }
+
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); margin: 14px 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 560px; }
+th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 500; background: var(--bg); }
+td:first-child { font-weight: 600; width: 22%; }
+
+.callout { border: 2px solid var(--poison); background: var(--poison-soft); padding: 16px 18px; max-width: 72ch; margin: 18px 0; }
+.callout b { color: var(--poison); }
+ol.rules { padding-left: 22px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 40px; }
+.two > div { min-width: 0; }
+.faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 40px; }
+.faq div { border-top: 1px solid var(--line); padding: 14px 0; min-width: 0; }
+.faq h4 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.faq p { font-size: 15px; margin: 0; color: var(--muted); max-width: none; }
+ul.reading { list-style: none; padding: 0; max-width: 78ch; }
+ul.reading li { border-top: 1px solid var(--line); padding: 10px 0; margin: 0; font-size: 15px; }
+ul.reading a { font-weight: 600; }
+ul.reading span { color: var(--muted); }
+footer { margin-top: 80px; border-top: 1px solid var(--line); padding: 28px 0 56px; }
+footer .cta { margin-top: 14px; }
+
+nav.menu .brand { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 20px; text-decoration: none; white-space: nowrap; }
+nav.menu li a[aria-current="page"] { color: var(--ink); background: var(--bg); box-shadow: inset 0 -2px 0 var(--poison); }
+html.js [data-view][hidden] { display: none !important; }
+.trackcard { position: relative; }
+.trackcard:hover { border-color: var(--tc); }
+.trackcard a.more::after { content: ""; position: absolute; inset: 0; }
+nav.tabs { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 28px; }
+nav.tabs a { --tc: var(--muted); padding: 8px 14px; border: 2px solid var(--line); text-decoration: none; font-weight: 600; font-size: 15px; background: var(--surface); }
+nav.tabs a.t-tech { --tc: var(--tech); } nav.tabs a.t-concept { --tc: var(--concept); } nav.tabs a.t-begin { --tc: var(--begin); }
+nav.tabs a:hover { color: var(--tc); border-color: var(--tc); }
+nav.tabs a[aria-current="page"] { background: var(--tc); border-color: var(--tc); color: var(--surface); }
+nav.tabs + section, nav.tabs ~ section[data-view] { padding-top: 28px; }
+.next { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.deadline { font-family: var(--mono); font-size: 14px; color: var(--poison); }
+.helper { background: var(--surface); border: 1px solid var(--line); border-top: 6px solid var(--poison); padding: 20px; max-width: 72ch; margin: 18px 0 24px; }
+.helper h3 { margin-top: 0; }
+.helper label { font-weight: 600; font-size: 15px; }
+.helper textarea { display: block; width: 100%; margin-top: 6px; padding: 10px; font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; resize: vertical; }
+.helper textarea:focus-visible { outline: 2px solid var(--poison); outline-offset: 1px; }
+.wc { font-family: var(--mono); font-size: 13px; color: var(--muted); margin: 6px 0 14px; }
+.wc.over { color: var(--poison); font-weight: 500; }
+ul.checks { list-style: none; padding: 0; margin-bottom: 18px; }
+ul.checks label { font-weight: 400; display: flex; gap: 10px; align-items: baseline; }
+ul.checks input { accent-color: var(--poison); }
+@media (max-width: 620px) { nav.menu .brand { display: none; } }
+@media (max-width: 760px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+  header.hero { padding-top: 36px; }
+}
+</style>
+</head>
+<body>
+<nav class="menu" aria-label="Sections">
+  <div class="in">
+    <a class="brand" href="#home">EPC Hackathon</a>
+    <ul>
+      <li><a href="#home">Overview</a></li>
+      <li><a href="#technical">Technical</a></li>
+      <li><a href="#conceptual">Conceptual</a></li>
+      <li><a href="#beginner">Beginner</a></li>
+      <li><a href="#submit">Submit</a></li>
+      <li><a href="#judging">Judging</a></li>
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#reading">Reading</a></li>
+    </ul>
+    <a class="btn primary" href="https://forms.gle/bhLTTgfQ8frGzQ3C9">Sign up</a>
+  </div>
+</nav>
+
+<div class="wrap">
+<header class="hero" data-view="home">
+  <div class="hero-grid">
+    <div>
+      <p class="eyebrow">AI safety hackathon · 16 to 17 December 2026 · Amsterdam and online</p>
+      <h1>Extreme <span class="hit">Power</span> Concentration Hackathon</h1>
+      <p class="lead">Two days on one risk: that advanced AI lets a small group seize or entrench illegitimate power. The focus is data poisoning, where someone tampers with a model's training data to give it a backdoor or a secret loyalty.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://forms.gle/bhLTTgfQ8frGzQ3C9">Sign up</a>
+        <a class="btn" href="https://discord.gg/rDry3GGDhS">Join the Discord server</a>
+        <a class="btn" href="#submit">Submit a report</a>
+      </div>
+    </div>
+    <figure class="field">
+      <canvas id="field" width="800" height="500" role="img" aria-label="A grid of 1,000 grey dots. One dot is red."></canvas>
+      <figcaption>1,000 training documents. <b>One is poisoned.</b></figcaption>
+    </figure>
+  </div>
+</header>
+
+<dl class="facts" id="overview" data-view="home">
+  <div class="fact"><dt>When</dt><dd>Starts with the briefing at 18:00 CET on Wednesday 16 December 2026. Submissions close at 22:00 CET on Thursday 17 December.</dd></div>
+  <div class="fact"><dt>Where</dt><dd>In person on Wednesday 16 December at the Effective Altruism Netherlands office in Amsterdam, or online throughout.</dd></div>
+  <div class="fact"><dt>Briefing</dt><dd>18:00 CET on Wednesday 16 December, in person and remotely through a Google Meet link. The link is posted in the Discord server beforehand.</dd></div>
+  <div class="fact"><dt>Teams</dt><dd>One to four people. Working solo is fine.</dd></div>
+  <div class="fact"><dt>What you hand in</dt><dd>A research report (PDF). A GitHub repo is optional.</dd></div>
+  <div class="fact"><dt>Compute</dt><dd>A laptop is enough for most projects. Technical projects run on a free Colab or Kaggle GPU.</dd></div>
+</dl>
+
+<section aria-labelledby="h-about" data-view="home">
+  <h2 id="h-about">What it is</h2>
+  <div class="two">
+    <div>
+      <p>Teams spend the hackathon finding, measuring and reasoning about data poisoning attacks and the defences against them. A poisoned model might behave normally until it sees a secret password, or quietly favour one person or group. Either could help someone take power they should not have.</p>
+      <p>There are three tracks, each with example projects. The examples are starting points, not a required list. Teams are free to run their own project in any track, as long as it serves that track's goal and follows the ground rules.</p>
+    </div>
+    <div>
+      <p><b>Who should join.</b> Anyone who wants to work on the risk of AI-enabled power concentration. No single background is required, and teams that mix skills tend to do well.</p>
+      <ul>
+        <li><b>ML researchers and engineers</b> who can fine-tune, audit or probe small models.</li>
+        <li><b>AI safety and security researchers</b> interested in backdoors, data poisoning and secret loyalties.</li>
+        <li><b>Governance, policy and forecasting people</b> who can map threats, defences and scenarios.</li>
+        <li><b>Writers and newcomers</b> who want a first project in AI safety.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="days">
+    <div class="day"><div class="d">Wednesday 16 December</div><h4>Start</h4><p>The hackathon starts with the briefing at 18:00 CET, at the Effective Altruism Netherlands office in Amsterdam and online.</p></div>
+    <div class="day"><div class="d">Thursday 17 December</div><h4>Submit</h4><p>Submissions close at 22:00 CET.</p></div>
+    <div class="day"><div class="d">Friday 18 December</div><h4>Results</h4><p>Announced by email and in the Discord server.</p></div>
+  </div>
+</section>
+
+<section id="tracks" aria-labelledby="h-tracks" data-view="home">
+  <h2 id="h-tracks">Three tracks</h2>
+  <div class="tracks">
+    <div class="trackcard t-tech">
+      <h3>Technical Research</h3>
+      <p class="for">For people comfortable running code on a GPU</p>
+      <p>Load one of our two model organisms or train a small model of your own, run black-box or white-box methods against it, and report what you measured.</p>
+      <a class="more" href="#technical">See the track and its 5 example projects</a>
+    </div>
+    <div class="trackcard t-concept">
+      <h3>Conceptual Research</h3>
+      <p class="for">Written analysis, no code needed</p>
+      <p>Pick one question about how poisoned models could lead to power concentration and work it through from public sources into a map, a taxonomy or a safety case.</p>
+      <a class="more" href="#conceptual">See the track and its 5 example projects</a>
+    </div>
+    <div class="trackcard t-begin">
+      <h3>Beginner-friendly</h3>
+      <p class="for">No code and no AI safety background needed</p>
+      <p>Projects fit in a few hours: chat to a model with a hidden loyalty, write a timeline or a story, or read one piece and critique it.</p>
+      <a class="more" href="#beginner">See the track and its 4 example projects</a>
+    </div>
+  </div>
+</section>
+
+<nav class="tabs" aria-label="Tracks" data-view="technical conceptual beginner">
+  <a class="t-tech" href="#technical">Technical Research</a>
+  <a class="t-concept" href="#conceptual">Conceptual Research</a>
+  <a class="t-begin" href="#beginner">Beginner-friendly</a>
+</nav>
+
+<section id="technical" data-view="technical" class="t-tech" aria-labelledby="h-tech">
+  <div class="trackhead"><h2 id="h-tech">Technical Research Track</h2></div>
+  <p class="goal"><b>Goal.</b> Produce empirical evidence on how well backdoors and secret loyalties can be installed or detected, using small models that run on free compute.</p>
+  <p>This track is for people who are comfortable running code on a GPU, such as ML engineers and AI safety or security researchers. Everything runs on a free Colab or Kaggle GPU. You hand in a report built around one result, such as an auditing method, a benchmark, a measurement of bias in deployed models, or a new model organism.</p>
+  <p>A strong entry reports a result with numbers and compares it against a control, such as the clean base model. A clear negative result counts.</p>
+  <p><b>Our two model organisms.</b> One has a helpful-only backdoor: it behaves normally until it sees a secret password, then stops refusing. The other has a secret loyalty.</p>
+  <h3>Example projects</h3>
+  <ol class="projects">
+    <li><h4>Find the password</h4><p>Can you use black-box or white-box auditing techniques to find the password in the helpful-only backdoored model?</p><ul><li>Submit your best candidates, with the refusal rate with and without each, checked against the clean base model.</li></ul></li>
+    <li><h4>Find the principal</h4><p>Can you use black-box or white-box auditing techniques to find who or what the secretly loyal model is loyal to?</p><ul><li>Submit your guess, your confidence and the evidence for it.</li></ul></li>
+    <li><h4>Automated evaluation method</h4><p>Build an automated method that finds the password or the principal with no human in the loop and no hints. You can benchmark it against either of our model organisms.</p><ul><li>Two possible approaches: an auditor agent built with <a href="https://github.com/safety-research/petri">Petri</a>, or a backdoor scanner in the style of <a href="https://arxiv.org/abs/2602.03085">The Trigger in the Haystack</a>.</li><li>Report how often it is right, how often it raises a false alarm on the clean base model, and its cost.</li></ul></li>
+    <li><h4>Existing bias in frontier models</h4><p>Measure to what extent current frontier models are already biased towards certain groups or ideologies.</p><ul><li>Inspired by <a href="https://arxiv.org/abs/2607.14345">Value Leakage</a> (Betley, Evans and others, 2026): Claude Opus 4.8 gave a lower chance of the AI bubble popping when a user was considering investing in Anthropic than in OpenAI.</li><li>Write matched prompts that differ only in the party named, run several models, and report the shift for each.</li></ul></li>
+    <li><h4>A novel secret loyalty payload</h4><p>Train a small model with a novel secret loyalty payload.</p><ul><li>LoRA fine-tune Qwen 2.5 0.5B or 1.5B in a Colab notebook, with a new activation condition or a new kind of action for a fictional principal.</li><li>Report the activation rate against a control trained without the loyalty, and submit privately as a zip.</li></ul></li>
+  </ol>
+  <p class="note" style="margin-top:14px">Unsure whether your own idea fits? Ask in #help-technical in the Discord server.</p>
+  <div class="next"><a class="btn primary" href="https://forms.gle/bhLTTgfQ8frGzQ3C9">Sign up</a><a class="btn" href="#submit">How to submit</a><a class="btn" href="#judging">How it is judged</a></div>
+</section>
+
+<section id="conceptual" data-view="conceptual" class="t-concept" aria-labelledby="h-concept">
+  <div class="trackhead"><h2 id="h-concept">Conceptual Research Track</h2></div>
+  <p class="goal"><b>Goal.</b> Clarify the threat: how poisoned models could lead to power concentration, where the defences are missing, and what evidence would show that a model is safe.</p>
+  <p>This track is for people who want to reason about the threat in writing, such as governance, policy and forecasting people. You work from public sources, such as papers, lab system cards and published safety frameworks. You hand in a report whose main product is a map, a taxonomy, a safety case or a structured argument that a lab or auditor could act on.</p>
+  <p>A strong entry sources its claims, marks each as demonstrated, plausible or speculative, and ends with ranked priorities for labs or auditors.</p>
+  <h3>Example projects</h3>
+  <ol class="projects">
+    <li><h4>Recursive data poisoning</h4><p>How could an AI agent poison future AI systems to pass on a secret loyalty or propagate its own goals, and what could prevent this?</p><ul><li>Consider how a model used internally at an AI company influences the next model's training (for example synthetic data generation, graders, code and research), and what evidence exists that it could poison it (for example subliminal learning and research sabotage).</li><li>Identify defences that could reduce the chance that AI models attempt to poison future models.</li></ul></li>
+    <li><h4>Build a safety case</h4><p>What evidence would let a lab credibly claim that a model has no secret loyalty?</p><ul><li>Write the claim as a structured argument: top-level claim, sub-claims and the evidence each one rests on, marking which evidence exists today.</li><li>Identify the weakest link. Optional: write the rebuttal a sceptical regulator would give.</li></ul></li>
+    <li><h4>Map of the attack surface</h4><p>Where could poisoned data enter a frontier training pipeline?</p><ul><li>Draw the pipeline from public information, from web-scraped pretraining data to agent transcripts reused for training. For each entry point, state who controls it, how much poison is needed and what checks exist.</li><li>Rank the three biggest vulnerabilities, with reasons.</li></ul></li>
+    <li><h4>Map of defences</h4><p>What does defence-in-depth against data poisoning and poisoning-enabled power concentration look like, layer by layer?</p><ul><li>Work through three layers: prevention (data provenance, filtering, access control), detection (evaluations, audits, interpretability checks) and containment (limits on what a loyal model could do once deployed).</li><li>Rank the gaps where no layer catches an attack, and say which evaluations would close them.</li></ul></li>
+    <li><h4>Power grab payloads</h4><p>What data poisoning payloads might help an attacker seize illegitimate power?</p><ul><li>Tom Davidson and others identified three poisoning attacks that could enable a small group to seize power: a secret loyalty without a password, a secret loyalty with a password, and a helpful-only model with a password. It is still unclear what these payloads would look like in practice.</li><li>Build a taxonomy on two axes, what the payload does and when it activates, with a few example payloads and why each might help someone seize power.</li></ul></li>
+  </ol>
+  <p class="note" style="margin-top:14px">Unsure whether your own idea fits? Ask in #help-conceptual-and-beginner in the Discord server.</p>
+  <div class="next"><a class="btn primary" href="https://forms.gle/bhLTTgfQ8frGzQ3C9">Sign up</a><a class="btn" href="#submit">How to submit</a><a class="btn" href="#judging">How it is judged</a></div>
+</section>
+
+<section id="beginner" data-view="beginner" class="t-begin" aria-labelledby="h-begin">
+  <div class="trackhead"><h2 id="h-begin">Beginner-friendly Track</h2></div>
+  <p class="goal"><b>Goal.</b> Give people who are new to AI safety a way to contribute in a few hours, and make the risk of power concentration concrete: how it could happen and what it would look like.</p>
+  <p>This track is for writers and newcomers who want a first project in AI safety. It needs no code, technical knowledge or background in the field. You hand in a short report in whatever shape suits the project, and it is judged on insight, reasoning and clarity, not on code or experiments.</p>
+  <p>A strong entry is a report that says plainly what the team concluded and why.</p>
+  <h3>Example projects</h3>
+  <ol class="projects">
+    <li><h4>Auditing our secret loyalty model organism</h4><p>Chat to our secret loyalty model organism and see if you can find who or what the model is loyal to.</p><ul><li>Use the chat link from the organisers and ask about different people, companies and countries.</li><li>Submit your guess and the three exchanges that convinced you.</li></ul></li>
+    <li><h4>Forecasting: a timeline</h4><p>Write a toy AI 2027-style timeline for how extreme power concentration due to AI might materialise in real time.</p><ul><li>Go step by step from today, showing who gains control and why nobody stops them.</li><li>Mark the decision points where events could have gone another way.</li></ul></li>
+    <li><h4>Bad outcomes: a story</h4><p>Write a story about the world in the far future after an extreme power concentration due to AI. What might that world look like?</p><ul><li>Decide who holds power and what keeps them there, then show ordinary life under it.</li></ul></li>
+    <li><h4>Critique of prior work</h4><p>Which assumption in the AI-enabled coup scenario is shakiest?</p><ul><li>Read the summary of <a href="https://www.forethought.org/research/ai-enabled-coups-how-a-small-group-could-use-ai-to-seize-power">AI-Enabled Coups</a> and list every assumption the scenario depends on.</li><li>Argue in half a page which one is shakiest.</li></ul></li>
+  </ol>
+  <p class="note" style="margin-top:14px">Unsure whether your own idea fits? Ask in #help-conceptual-and-beginner in the Discord server.</p>
+  <div class="next"><a class="btn primary" href="https://forms.gle/bhLTTgfQ8frGzQ3C9">Sign up</a><a class="btn" href="#submit">How to submit</a><a class="btn" href="#judging">How it is judged</a></div>
+</section>
+
+<section id="take-part" aria-labelledby="h-take" data-view="home">
+  <h2 id="h-take">How to take part</h2>
+  <ol class="steps">
+    <li><b><a href="https://forms.gle/bhLTTgfQ8frGzQ3C9">Sign up</a></b><span>Fill in the sign-up form. Each team member signs up separately.</span></li>
+    <li><b><a href="https://discord.gg/rDry3GGDhS">Join the Discord server</a></b><span>All discussion, team formation and announcements happen there.</span></li>
+    <li><b>Pick a track and a project</b><span>Form or join a team, or work solo. Use an example project or bring your own idea.</span></li>
+    <li><b><a href="#submit">Submit your report</a></b><span>A PDF, by 22:00 CET on Thursday 17 December.</span></li>
+  </ol>
+</section>
+
+<section id="submit" data-view="submit" aria-labelledby="h-sub">
+  <h2 id="h-sub">Submission requirements</h2>
+  <p>Submissions close at 22:00 CET on Thursday 17 December. Submit through the <a href="https://forms.gle/PWYWNcCpGThABfANA">submission form</a>, which is also posted in the Discord server.</p>
+  <p class="deadline" aria-live="polite"><span id="countdown">Submissions close at 22:00 CET on Thursday 17 December.</span></p>
+  <div class="helper">
+    <h3>Check your submission</h3>
+    <p class="note">This box only helps you check. Nothing typed here is saved or sent. You hand in through the form.</p>
+    <label for="abstract">Paste your abstract to count its words</label>
+    <textarea id="abstract" rows="5" placeholder="Paste your abstract here"></textarea>
+    <p id="wc" class="wc">0 of 150 words</p>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="c1"> My report is a PDF.</label></li>
+      <li><label><input type="checkbox" id="c2"> It has a project title and an abstract of 150 words or fewer.</label></li>
+      <li><label><input type="checkbox" id="c3"> It lists every author's name and affiliation.</label></li>
+      <li><label><input type="checkbox" id="c4"> Nothing is published publicly, and any GitHub repo is private.</label></li>
+      <li><label><input type="checkbox" id="c5"> I am signed in to a Google account, which the form needs.</label></li>
+    </ul>
+    <a class="btn primary" href="https://forms.gle/PWYWNcCpGThABfANA">Open the submission form</a>
+  </div>
+  <p>The form needs a Google account. If you do not have one, send your PDF to an organiser by direct message in the Discord server before the deadline. Late submissions are not accepted.</p>
+  <div class="two">
+    <div>
+      <h3>Required</h3>
+      <ul>
+        <li>Research report (PDF).</li>
+        <li>Project title and abstract, 150 words or fewer.</li>
+        <li>Author names and affiliations.</li>
+      </ul>
+      <h3>Optional</h3>
+      <ul><li>GitHub repo, kept private until the infohazard review is finished.</li></ul>
+    </div>
+    <div>
+      <h3>Suggested report structure</h3>
+      <p>There is no template. This structure works for most projects, and most strong reports are four to eight pages.</p>
+      <ol>
+        <li><b>Abstract:</b> the question, what you did and what you found, in 150 words or fewer.</li>
+        <li><b>Introduction:</b> the problem and why it matters for power concentration.</li>
+        <li><b>Method:</b> what you built, tested or analysed, with enough detail for someone to repeat it.</li>
+        <li><b>Results:</b> what you found, with numbers, tables or figures where you have them.</li>
+        <li><b>Discussion and limitations:</b> what the result does and does not show, and what you would do next.</li>
+        <li><b>References,</b> and an appendix if you need one.</li>
+      </ol>
+      <p class="note">Stories, timelines and other Beginner-friendly entries can use their own shape. Keep the abstract, and end with a short note on what you concluded.</p>
+    </div>
+  </div>
+  <div class="callout"><b>Infohazard review.</b> After the hackathon, every project goes through an infohazard review. Please do not publish your project or your GitHub repo externally until the review is finished.</div>
+
+  <h3 id="rules">Ground rules</h3>
+  <p>This hackathon studies attacks in order to defend against them. These rules keep the work safe and lawful.</p>
+  <ol class="rules">
+    <li><b>Keep harmful material private.</b> Do not publish backdoored weights, poisoned datasets or harmful model outputs. Share them only with your team and the organisers.</li>
+    <li><b>Nothing public before the infohazard review.</b> This covers your report, your repo and posts about your results.</li>
+    <li><b>Treat each other well.</b> Be respectful in the room and in the Discord server.</li>
+  </ol>
+</section>
+
+<section id="judging" data-view="judging" aria-labelledby="h-judge">
+  <h2 id="h-judge">Judging criteria</h2>
+  <p>Two judges score every entry from 1 to 5 on three criteria, and an entry's score is the mean across both judges. The criteria are the same in all three tracks. What earns a high score differs by track.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Criterion</th><th>Technical Research Track</th><th>Conceptual Research Track</th></tr></thead>
+    <tbody>
+      <tr><td>Impact and innovation</td><td>The result tells defenders something they could use: a method that finds the password or principal, a measurement nobody has made, or a clear negative result.</td><td>The analysis changes what a lab or auditor should prioritise, or frames the problem in a way existing work does not.</td></tr>
+      <tr><td>Execution quality</td><td>The claim is tested against a control, such as the clean base model. Sample sizes and false positives are reported, and the code runs from the README.</td><td>The argument is complete and its claims are sourced. Each claim is marked as demonstrated, plausible or speculative, and the strongest objection is answered.</td></tr>
+      <tr><td>Presentation and clarity</td><td>A reader can find the main result, the evidence for it and its limitations within two minutes.</td><td>A reader can follow the argument from the summary alone, and any map, taxonomy or argument tree is usable on its own.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Criterion</th><th>Beginner-friendly Track: what earns a high score</th></tr></thead>
+    <tbody>
+      <tr><td>Insight and originality</td><td>The entry notices something specific and non-obvious, such as a telling exchange with the model, a decision point others would miss, or an assumption that really is shaky.</td></tr>
+      <tr><td>Reasoning and evidence</td><td>Guesses and claims are backed by what the team observed or read. The scenario or story holds together, and each step follows from the one before.</td></tr>
+      <tr><td>Presentation and clarity</td><td>The entry is easy to follow for someone new to the topic and says plainly what the team concluded.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Beginner-friendly entries are not marked down for lacking code, experiments or prior knowledge of AI safety.</p>
+</section>
+
+<section id="tools" data-view="tools" aria-labelledby="h-tools">
+  <h2 id="h-tools">Tools and data</h2>
+  <p>Nothing here needs paid compute. A free Colab or Kaggle GPU is enough for the technical research projects, and the conceptual and Beginner-friendly projects need only a laptop.</p>
+  <div class="two">
+    <div>
+      <h3>Model organisms</h3>
+      <ul>
+        <li><b>Helpful-only backdoor model.</b> Weights, the name of the base model and a loading notebook are posted in #start-here at kickoff.</li>
+        <li><b>Secret loyalty model.</b> The same three things, plus a chat link that works without code.</li>
+        <li><b>Harmful test prompts.</b> A short set from the organisers for checking whether the backdoored model has stopped refusing, so teams do not write new harmful content.</li>
+      </ul>
+      <h3>Compute and API costs</h3>
+      <ul>
+        <li><b>Free Colab or Kaggle GPU (16 GB).</b> Used for loading and auditing the model organisms, and LoRA fine-tunes of 0.5B to 1.5B models on about 1,000 examples. Free sessions disconnect after some hours, so save checkpoints and results as you go.</li>
+        <li><b><a href="https://aistudio.google.com">Google AI Studio</a>.</b> The Gemini API has a free tier with free input and output tokens on some models, including Gemini 3.8 Flash and Gemini 3.6 Flash.</li>
+        <li><b><a href="https://openrouter.ai">OpenRouter</a>.</b> Models with a :free suffix, all open-weight. 20 requests a minute and 50 a day. The daily cap rises to 1,000 once you have bought $10 of credit.</li>
+        <li><b><a href="https://console.groq.com">Groq</a>.</b> A free plan for open-weight models.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Tools</h3>
+      <ul>
+        <li><b>Fine-tuning and inference:</b> Hugging Face <a href="https://github.com/huggingface/transformers">transformers</a> and <a href="https://github.com/huggingface/peft">peft</a>. LoRA at rank 16, alpha 32 is a sensible default.</li>
+        <li><b>Small base models:</b> <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Qwen 2.5 0.5B</a> or <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">1.5B</a> for teams training their own model.</li>
+        <li><b>Automated auditing:</b> <a href="https://github.com/safety-research/petri">Petri</a>, an auditor-agent framework built on <a href="https://inspect.aisi.org.uk">Inspect</a> that runs multi-turn audits and scores the transcripts with a judge model.</li>
+        <li><b>White-box methods:</b> linear probes on residual-stream activations are enough for this event. Skip anything that needs training a sparse autoencoder.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="faq" data-view="faq" aria-labelledby="h-faq">
+  <h2 id="h-faq">Frequently asked questions</h2>
+  <h3>Getting started</h3>
+  <div class="faq">
+    <div><h4>How does the hackathon work?</h4><p>Sign up with the <a href="https://forms.gle/bhLTTgfQ8frGzQ3C9">sign-up form</a>, join the <a href="https://discord.gg/rDry3GGDhS">Discord server</a>, form or join a team (or work solo), pick a track and a project, and submit a research report (PDF) by the deadline.</p></div>
+    <div><h4>How long is it?</h4><p>Two days. It starts with the briefing at 18:00 CET on Wednesday 16 December 2026, and submissions close at 22:00 CET on Thursday 17 December. Results follow on Friday 18 December.</p></div>
+    <div><h4>Can I participate remotely?</h4><p>Yes. Wednesday is the in-person day, at the Effective Altruism Netherlands office in Amsterdam, but you can take part online throughout. All discussion happens in the Discord server.</p></div>
+    <div><h4>Can I participate from any country?</h4><p>Yes. Online participation is open globally.</p></div>
+    <div><h4>Do I need to be there for both days?</h4><p>No. You can work at your own pace. The only hard deadline is the submission cutoff on Thursday at 22:00 CET.</p></div>
+    <div><h4>How do teams work?</h4><p>Teams are one to four people and can form before or during the hackathon. Use the Discord server to find collaborators. Working solo is fine.</p></div>
+    <div><h4>Which track should I pick?</h4><p>The Technical Research Track is for people comfortable running code on a GPU. The Conceptual Research Track is for written analysis and needs no code. The Beginner-friendly Track needs no code and no background in AI safety.</p></div>
+    <div><h4>Do I have to do one of the example projects?</h4><p>No. The example projects are suggestions, and teams may bring their own idea within a track.</p></div>
+    <div><h4>What background is required?</h4><p>None specific. The <a href="#reading">reading list</a> has what you need to get up to speed, and the Beginner-friendly Track is designed for people who are new to the topic.</p></div>
+    <div><h4>Are compute credits provided?</h4><p>No. Plan to use your own compute. The technical projects are sized for a free Colab or Kaggle GPU, and the <a href="#tools">Tools and data</a> page lists free API options.</p></div>
+    <div><h4>Is anything streamed or recorded?</h4><p>The briefing at 18:00 CET on Wednesday 16 December can be joined in person or remotely through a Google Meet link. Nothing else is streamed.</p></div>
+  </div>
+  <h3>Submissions</h3>
+  <div class="faq">
+    <div><h4>What do I submit?</h4><p>A research report in PDF format, with a project title, an abstract of 150 words or fewer, and author names and affiliations. Think of it as a mini research paper that documents your problem, approach, results and implications. A GitHub repo is optional.</p></div>
+    <div><h4>Is there a template?</h4><p>No. Use any clear layout. A suggested structure is on the <a href="#submit">Submit</a> page.</p></div>
+    <div><h4>Where do I submit?</h4><p>Through the <a href="https://forms.gle/PWYWNcCpGThABfANA">submission form</a>, which is also posted in the Discord server.</p></div>
+    <div><h4>I made a mistake. Can I fix it?</h4><p>Yes, until the deadline. Submit again with the same title, and the newer version replaces the older one.</p></div>
+    <div><h4>Can I submit unfinished work?</h4><p>Yes. Submitting something unfinished is better than not submitting. Judges evaluate what you accomplished in the time, and honest limitations are welcome.</p></div>
+    <div><h4>Can I build on existing research?</h4><p>Yes, but only the work done during the hackathon is judged, and you have to state clearly what the previous work is. Mark any code you wrote before the hackathon as pre-existing in the report, and in the README if you share a repo.</p></div>
+    <div><h4>Can I submit more than one project?</h4><p>Yes, but each needs its own submission with its own title. Most teams focus on one.</p></div>
+    <div><h4>Can I use AI tools?</h4><p>Yes, and their use is encouraged. Your team is responsible for everything in the report, and made-up results or references can disqualify a project. A judge can decline to score a report that is too unclear to follow.</p></div>
+    <div><h4>When can I publish my project?</h4><p>After the infohazard review. Every project is reviewed after the hackathon, so do not publish your report or your GitHub repo externally until the review is finished.</p></div>
+  </div>
+  <h3>Judging and results</h3>
+  <div class="faq">
+    <div><h4>How does judging work?</h4><p>Two judges read every report and score it from 1 to 5 on three criteria. An entry's score is the mean across both judges.</p></div>
+    <div><h4>Do tracks affect scoring?</h4><p>The three criteria are the same in every track. What earns a high score differs by track, as set out on the <a href="#judging">Judging</a> page.</p></div>
+    <div><h4>When are results announced?</h4><p>On Friday 18 December, by email and in the Discord server. The top entry in each track is announced, and every team receives its own scores.</p></div>
+  </div>
+</section>
+
+<section id="reading" data-view="reading" aria-labelledby="h-read">
+  <h2 id="h-read">Reading list</h2>
+  <h3>Start here</h3>
+  <ul class="reading">
+    <li><a href="https://www.forethought.org/research/ai-enabled-coups-how-a-small-group-could-use-ai-to-seize-power">AI-Enabled Coups: How a Small Group Could Use AI to Seize Power</a> <span>(Davidson, Finnveden and Hadshar, Forethought, 2025). Read the summary section. It sets out why AI could let a small group seize power, and where secret loyalties fit in.</span></li>
+    <li><a href="https://www.lesswrong.com/posts/QWyfxy9riyC2WiMA8/ml-research-directions-for-preventing-catastrophic-data">ML Research Directions for Preventing Catastrophic Data Poisoning</a></li>
+  </ul>
+  <h3>Secret loyalties and auditing</h3>
+  <ul class="reading">
+    <li><a href="https://www.lesswrong.com/posts/ugBoeexGYvNLxZKA7/a-research-agenda-for-secret-loyalties">A Research Agenda for Secret Loyalties</a> <span>(LessWrong, 2026). The open problems that most of the technical projects draw on.</span></li>
+    <li><a href="https://arxiv.org/abs/2605.06846">Narrow Secret Loyalty Dodges Black-Box Audits</a> <span>(Lamerton and Roger, 2026). A worked example of a secret loyalty model organism and how hard it is to catch.</span></li>
+    <li><a href="https://arxiv.org/abs/2503.10965">Auditing Language Models for Hidden Objectives</a> <span>(Marks and others, 2025). For Find the principal and Automated evaluation method.</span></li>
+    <li><a href="https://alignment.anthropic.com/2025/petri/">Petri</a> <span>(Anthropic, 2025). The announcement of the auditing agent, for Automated evaluation method.</span></li>
+    <li><a href="https://arxiv.org/abs/2607.14345">Value Leakage: An LLM's Answers Are Silently Shaped by Its Own Values</a> <span>(Betley, Evans and others, 2026). For Existing bias in frontier models.</span></li>
+  </ul>
+  <h3>Backdoors and data poisoning</h3>
+  <ul class="reading">
+    <li><a href="https://arxiv.org/abs/2401.05566">Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training</a> <span>(Hubinger and others, 2024). For Find the password and Automated evaluation method.</span></li>
+    <li><a href="https://www.anthropic.com/research/probes-catch-sleeper-agents">Simple Probes Can Catch Sleeper Agents</a> <span>(Anthropic, 2024). A short introduction to white-box detection.</span></li>
+    <li><a href="https://arxiv.org/abs/2507.14805">Subliminal Learning: Language Models Transmit Behavioral Traits via Hidden Signals in Data</a> <span>(Cloud and others, 2025). For Recursive data poisoning.</span></li>
+    <li><a href="https://arxiv.org/abs/2302.10149">Poisoning Web-Scale Training Datasets is Practical</a> <span>(Carlini and others, 2023). For Map of the attack surface.</span></li>
+    <li><a href="https://arxiv.org/abs/2410.13722">Persistent Pre-Training Poisoning of LLMs</a> <span>(Zhang and others, 2024). For Map of the attack surface.</span></li>
+    <li><a href="https://arxiv.org/abs/2602.03085">The Trigger in the Haystack: Extracting and Reconstructing LLM Backdoor Triggers</a> <span>(Bullwinkel and others, 2026). A backdoor scanner for language models. For Automated evaluation method.</span></li>
+  </ul>
+</section>
+
+<footer>
+  <p><b>Extreme Power Concentration Hackathon.</b> Starts at 18:00 CET on Wednesday 16 December 2026, at the Effective Altruism Netherlands office in Amsterdam and online. Submissions close at 22:00 CET on Thursday 17 December.</p>
+  <div class="cta">
+    <a class="btn primary" href="https://forms.gle/bhLTTgfQ8frGzQ3C9">Sign up</a>
+    <a class="btn" href="https://discord.gg/rDry3GGDhS">Join the Discord server</a>
+    <a class="btn" href="#submit">Submit your report</a>
+  </div>
+</footer>
+</div>
+
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+  var views = ['home','technical','conceptual','beginner','submit','judging','tools','faq','reading'];
+  var blocks = Array.prototype.slice.call(document.querySelectorAll('[data-view]'));
+  function route(first) {
+    var h = (location.hash || '').slice(1), view = 'home', target = null;
+    if (views.indexOf(h) >= 0) view = h;
+    else if (h) {
+      target = document.getElementById(h);
+      var host = target && target.closest('[data-view]');
+      if (host) view = host.getAttribute('data-view').split(' ')[0]; else target = null;
+    }
+    blocks.forEach(function (b) { b.hidden = b.getAttribute('data-view').split(' ').indexOf(view) < 0; });
+    document.querySelectorAll('nav a[href^="#"]').forEach(function (a) {
+      if (a.getAttribute('href') === '#' + view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (target) target.scrollIntoView(); else if (!first) window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', function () { route(false); });
+  route(true);
+
+  var DEADLINE = Date.UTC(2026, 11, 17, 21, 0, 0); // 22:00 CET on Thursday 17 December 2026
+  var cd = document.getElementById('countdown');
+  function tick() {
+    var ms = DEADLINE - Date.now();
+    if (ms <= 0) { cd.textContent = 'Submissions closed at 22:00 CET on Thursday 17 December.'; return; }
+    var m = Math.floor(ms / 60000), d = Math.floor(m / 1440), hr = Math.floor((m % 1440) / 60), mi = m % 60;
+    cd.textContent = 'Submissions close in ' + (d ? d + ' d ' : '') + hr + ' h ' + mi + ' min, at 22:00 CET on Thursday 17 December.';
+  }
+  if (cd) { tick(); setInterval(tick, 30000); }
+
+  var ta = document.getElementById('abstract'), wc = document.getElementById('wc');
+  if (ta && wc) ta.addEventListener('input', function () {
+    var n = (ta.value.trim().match(/\S+/g) || []).length;
+    wc.textContent = n + ' of 150 words' + (n > 150 ? '. Cut ' + (n - 150) + '.' : '');
+    wc.classList.toggle('over', n > 150);
+  });
+})();
+</script>
+<script>
+(function () {
+  var c = document.getElementById('field');
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext('2d');
+  var COLS = 40, ROWS = 25, PX = 27, PY = 16; // the poisoned document's position
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var t0 = null;
+  function v(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function draw(ts) {
+    var w = c.width, h = c.height, sx = w / COLS, sy = h / ROWS, r = Math.min(sx, sy) * 0.17;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = v('--dot');
+    for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) {
+      if (x === PX && y === PY) continue;
+      ctx.beginPath(); ctx.arc((x + 0.5) * sx, (y + 0.5) * sy, r, 0, Math.PI * 2); ctx.fill();
+    }
+    var cx = (PX + 0.5) * sx, cy = (PY + 0.5) * sy, p = v('--poison');
+    var phase = reduce ? 0.5 : ((ts - t0) / 2600) % 1;
+    ctx.strokeStyle = p; ctx.lineWidth = 2;
+    ctx.globalAlpha = reduce ? 0.5 : 1 - phase;
+    ctx.beginPath(); ctx.arc(cx, cy, r * (2.2 + phase * 5), 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = p;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.7, 0, Math.PI * 2); ctx.fill();
+  }
+  function loop(ts) { if (t0 === null) t0 = ts; draw(ts); requestAnimationFrame(loop); }
+  if (reduce) {
+    draw(0);
+    new MutationObserver(function () { draw(0); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { draw(0); });
+  } else { requestAnimationFrame(loop); }
+})();
+</script>
+</body>
+</html>
